@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "cli": { "analytics": false },
+  "projects": {
+    "app": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "app/frontend",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "app/frontend/main.ts",
+            "server": "app/frontend/prerender.ts",
+            "ssr": true,
+            "index": "app/frontend/index.html",
+            "tsConfig": "tsconfig.json",
+            "outputPath": { "base": "dist", "browser": "client" },
+            "deployUrl": "/",
+            "styles": ["core/frontend/styles/base.css", "core/frontend/styles/theme.css", "generated/styles.css"],
+            "assets": [{ "glob": "**/*", "input": "public" }],
+            "optimization": { "scripts": true, "styles": { "minify": true, "inlineCritical": false }, "fonts": false },
+            "outputHashing": "all"
+          },
+          "configurations": {
+            "development": { "server": false, "ssr": false, "optimization": false, "outputHashing": "none", "sourceMap": true }
+          }
+        }
+      }
+    }
+  }
+}

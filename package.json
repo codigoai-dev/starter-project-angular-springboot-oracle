@@ -1,0 +1,40 @@
+{
+  "name": "angular-springboot-oracle",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24.15"
+  },
+  "scripts": {
+    "postinstall": "node scripts/registry.mjs",
+    "dev": "node scripts/dev.mjs",
+    "prebuild": "node scripts/registry.mjs && node scripts/check.mjs",
+    "build": "ng build && node scripts/prerender.mjs && mvn -q -B package",
+    "start": "mvn -q spring-boot:run",
+    "test": "node --test \"core/**/*.test.ts\" \"features/**/*.test.ts\" && mvn -q -B test",
+    "check": "node scripts/registry.mjs && node scripts/check.mjs",
+    "new": "node scripts/new.mjs",
+    "remove": "node scripts/remove.mjs",
+    "replace": "node scripts/replace.mjs",
+    "switch": "node scripts/switch.mjs",
+    "migrate": "mvn -q compile spring-boot:run -Dspring-boot.run.arguments=--migrate"
+  },
+  "dependencies": {
+    "@angular/common": "^22.3.0",
+    "@angular/compiler": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/platform-browser": "^22.3.0",
+    "@angular/platform-server": "^22.3.0",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.8.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.0",
+    "@angular/cli": "^22.3.0",
+    "@angular/compiler-cli": "^22.3.0",
+    "@angular/ssr": "^22.3.0",
+    "@types/node": "^24.0.0",
+    "typescript": "~6.0.0"
+  }
+}
