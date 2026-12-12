@@ -1,10 +1,10 @@
 # Free Angular + Spring Boot + Oracle Starter Template
 
-A free Angular + Spring Boot + Oracle starter template and boilerplate for building websites or web apps with an AI coding agent. It gives you a shared map of app wiring, core capabilities and optional features. A skeleton, not a finished product: no theme, content or optional features are included.
+A free Angular + Spring Boot + Oracle starter template and boilerplate for building websites or web apps with an AI coding agent. The starter project separates app wiring, core capabilities and optional features. A skeleton, not a finished product: no theme, content or optional features are included.
 
 [Free Angular + Spring Boot + Oracle starter template: details and setup](https://codigoai.dev/library/stacks/angular-springboot-oracle).
 
-Related: [React + Spring Boot + Oracle](https://github.com/codigoai-dev/starter-project-react-springboot-oracle) · [Angular + Spring Boot + PostgreSQL](https://github.com/codigoai-dev/starter-project-angular-springboot-postgres) · [Angular + ASP.NET Core + SQL Server](https://github.com/codigoai-dev/starter-project-angular-dotnet-sqlserver) · [All starter projects](https://codigoai.dev/library/stacks).
+Related: [React + Spring Boot + Oracle](https://github.com/codigoai-dev/starter-project-react-springboot-oracle) · [Angular + Spring Boot + PostgreSQL](https://github.com/codigoai-dev/starter-project-angular-springboot-postgres) · [Angular + ASP.NET Core + SQL Server](https://github.com/codigoai-dev/starter-project-angular-dotnet-sqlserver) · [All starter templates](https://codigoai.dev/library/stacks).
 
 It keeps code in the right place. It doesn't check that the code works or is secure, so review what gets built.
 
