@@ -1,14 +1,30 @@
 # angular-springboot-oracle: agent guide
 
-Angular (TypeScript, standalone components, signals, zoneless) + Spring Boot (Java 21+, Maven) + Oracle Database (19c or newer). A skeleton: a map of where files go, not a prebuilt product. No theme, content or feature is included; add only what this user needs. The architecture is decided and wired: don't redesign it. Generate files, then write the code inside them. Read only the modules you're working on and what they import; inspect `scripts/` only when changing or troubleshooting the tooling.
+Angular (TypeScript, standalone components, signals, zoneless) + Spring Boot (Java 21+, Maven) + Oracle Database (19c or newer).
+
+Add the code and dependencies the requested workflow needs. Inspect the relevant modules first. Reuse shared design primitives and module wiring. Choose a theme, authentication and optional modules when the project calls for them.
 
 ## Architecture contract
+
 - `app/`: wiring only.
 - `core/`: what the product can't work without, plus shared plumbing. Works on its own.
-- `features/<name>/`: optional extras that use core (never listed in `requires`) and plug into slots that core pages offer.
+- `features/<name>/`: optional modules that use core and plug into its slots. List only feature dependencies in `requires`.
 - Core never imports from `features/`, `app/` or `generated/`.
 - Core and features share one shape (see Feature folder); create only what you need.
 - Before building, state the core/feature split. When reviewing, judge against these rules.
+
+## Security baseline
+
+Apply security as you build. Decide who may use each route or action and what data it may read or change. Match additional controls to the app's data and exposure.
+
+- Validate request data on the server, including route parameters, headers you rely on and uploads. Use the validated fields to build database queries and return only the data the caller may see. Escape untrusted output and sanitize user HTML if you render it.
+- Enforce permission and record ownership on every restricted server request. Deny access unless the policy allows it. Use the app's authentication requirements to choose a sign-in approach. Add public registration only when the project needs it.
+- Keep secrets out of Git, logs and client code. Use least-privilege credentials and preserve the stack's request protections. Apply CSRF protection to cookie-authenticated writes and abuse limits to public forms and sign-in where relevant.
+- Test invalid input and verify that unauthenticated or unauthorized requests cannot read or change restricted records. Verify protections in the deployment configuration before launch. Structural checks cover module boundaries. Use runtime tests and review for security behavior. See [OWASP ASVS](https://owasp.org/www-project-application-security-verification-standard/).
+
+### Stack-specific guidance
+
+Validate input in the Spring Boot handler using DTOs with explicit validation. Use `JdbcClient.param(...)` for Oracle values and enforce access in loaders and handlers.
 
 ## 1. Decide
 - **Read first:** `README.md`, `core/manifest.json` and any `features/*/manifest.json`. Extend what exists before making something similar.
@@ -22,10 +38,10 @@ Angular (TypeScript, standalone components, signals, zoneless) + Spring Boot (Ja
 ## 2. Set up
 - `npm install`. Java 21+ and Maven must be installed; Maven fetches the Java libraries on first build.
 - **Database:** copy `.env.example` to `.env` (if missing) and set `DATABASE_URL` (a `jdbc:` address), `DATABASE_USER` and `DATABASE_PASSWORD`. No Oracle database available: tell the user (`README.md` has setup options); don't install it unasked.
-- **Site:** set `name`, `description`, `url` in `core/site.json`. Internal tool or private app: also `"mode": "private"`.
+- **Site:** set `name`, `description`, `url` in `core/site.json`. Use `"mode": "private"` to set the indexing policy for private tools. Enforce access on the server.
 
 ## 3. Build
-Build core first, then features. Essentials belong in core; optional capabilities get their own feature folder. Build each in this order: migrations and seed → queries, loaders and API → UI.
+Build the essential workflow in core and add optional modules as needed. Start with the contract the workflow depends on, then build only the data, handlers and UI it needs.
 
 ```bash
 npm run new -- core home --path /             # core page: the home page
@@ -132,17 +148,12 @@ Only when yours can't work without it, or uses its data.
 | Error pages (404, 401, 403, 500) | Messages in `app/frontend/app.ts`, markup in `core/frontend/shell/error-page.ts`. Style `.error-page` and `.error-code` in `theme.css`. Keep messages fixed; never show error details |
 
 ## 4. Rules
-SEO, semantics and security apply even when the user never mentions them. The starter's checks are a baseline, not complete protection.
-
 - **Isolation:** a feature edits only `features/<f>/`; core work stays in `core/`. Never edit `generated/` or `(gen)/` folders.
 - **Public pages (SEO):** unique title and description, canonical, sitemap, crawlable links, fast. Content that must be
   searchable goes on a page without a loader (built into HTML); loader content is drawn in the browser (see Code).
 - **All pages:** one `<h1>`, ordered headings, semantic elements, labels, alt text, keyboard use, contrast, phones.
-- **Security:** treat every loader and API route as public: check who may do it, on the server. Validate input,
-  parameterized SQL only, no unsanitized HTML, send the browser only the data it needs, limit repeated attempts
-  on logins and public forms, secrets in `.env` (never committed).
-- **Login** (only if asked): build it as a feature, `auth`. Hash passwords (a slow hash such as PBKDF2 from the JDK), use httpOnly,
-  SameSite=Lax session cookies, no open sign-up unless asked. Offer a `requireUser()` from a public class in its `backend` package; features
+- **Login** (when the workflow requires it): add the feature `auth`. If the app stores passwords, use a maintained password-hashing implementation.
+  For browser sessions, set `HttpOnly`, `Secure` and an appropriate `SameSite` policy. Offer a `requireUser()` from a public class in its `backend` package; features
   call it in every protected loader and API, and list `auth` in `requires`.
 - Free by default: no paid or third-party service or script unless asked. No unneeded dependencies or duplicate code. Delete what you don't use.
 
